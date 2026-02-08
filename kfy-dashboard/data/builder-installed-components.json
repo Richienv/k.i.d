@@ -1,0 +1,41 @@
+[
+  {
+    "id": "21-custom-kokonutd-button-colorful",
+    "name": "Colorful Button",
+    "description": "Animated gradient button",
+    "category": "button",
+    "author": "kokonutd",
+    "slug": "button-colorful",
+    "installCommand": "npx shadcn@latest add https://21st.dev/r/kokonutd/button-colorful",
+    "sourceUrl": "https://21st.dev/r/kokonutd/button-colorful",
+    "filePath": "components/ui/button-colorful.tsx",
+    "exportName": "ButtonColorful",
+    "installedAt": "2026-02-08T05:59:40.554Z"
+  },
+  {
+    "id": "21-custom-moazamtrade-hero-dithering-card",
+    "name": "Hero Dithering Card",
+    "description": "Component by moazamtrade",
+    "category": "hero",
+    "author": "moazamtrade",
+    "slug": "hero-dithering-card",
+    "installCommand": "npx shadcn@latest add https://21st.dev/r/moazamtrade/hero-dithering-card",
+    "sourceUrl": "https://21st.dev/r/moazamtrade/hero-dithering-card",
+    "filePath": "components/ui/hero-dithering-card.tsx",
+    "exportName": "CTASection",
+    "installedAt": "2026-02-08T06:14:12.800Z"
+  },
+  {
+    "id": "21-custom-sensewood8-responsive-hero-banner",
+    "name": "Responsive Hero Banner",
+    "description": "Component by sensewood8",
+    "category": "hero",
+    "author": "sensewood8",
+    "slug": "responsive-hero-banner",
+    "installCommand": "npx shadcn@latest add https://21st.dev/r/sensewood8/responsive-hero-banner",
+    "sourceUrl": "https://21st.dev/r/sensewood8/responsive-hero-banner",
+    "filePath": "components/ui/responsive-hero-banner.tsx",
+    "exportName": "ResponsiveHeroBanner",
+    "installedAt": "2026-02-08T06:41:26.881Z"
+  }
+]

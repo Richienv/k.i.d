@@ -1,0 +1,34 @@
+{
+  "id": "t1",
+  "name": "Test Template",
+  "slug": "test",
+  "root": {
+    "id": "root",
+    "componentId": "page-layout",
+    "props": {},
+    "styles": {},
+    "children": [
+      {
+        "id": "h1",
+        "componentId": "hero-gradient",
+        "props": {
+          "headline": "Hello"
+        },
+        "styles": {},
+        "children": []
+      }
+    ]
+  },
+  "meta": {
+    "title": "Test",
+    "description": "Test"
+  },
+  "settings": {
+    "fonts": [
+      "Inter"
+    ],
+    "colorPalette": {},
+    "globalStyles": {}
+  },
+  "savedAt": "2026-02-08T05:11:32.437Z"
+}

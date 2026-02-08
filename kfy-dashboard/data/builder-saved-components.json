@@ -1,0 +1,24 @@
+{
+  "saved": [
+    "21-kokonutd-button-colorful",
+    "21-test-author-test-component"
+  ],
+  "custom": [
+    {
+      "id": "21-kokonutd-button-colorful",
+      "name": "Button Colorful",
+      "registryUrl": "https://21st.dev/r/kokonutd/button-colorful",
+      "category": "button",
+      "installCommand": "npx shadcn@latest add https://21st.dev/r/kokonutd/button-colorful",
+      "addedAt": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": "21-test-author-test-component",
+      "name": "Test Component",
+      "registryUrl": "https://21st.dev/r/test-author/test-component",
+      "category": "button",
+      "installCommand": "npx shadcn@latest add https://21st.dev/r/test-author/test-component",
+      "addedAt": "2024-01-01T00:00:00Z"
+    }
+  ]
+}

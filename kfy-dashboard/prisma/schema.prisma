@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Client {
+  id                    String        @id @default(uuid())
+  brandName             String
+  openclawWorkspaceId   String?       @unique
+  bookingLink           String?
+  botTone               String        @default("friendly")
+  offerDescription      String?
+  businessEmail         String?
+  subdomain             String?       @unique
+  whatsappNumber        String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  
+  leads                 Lead[]
+  settings              Setting[]
+  integrations          Integration[]
+  deploymentJobs        DeploymentJob[]
+  
+  @@map("clients")
+}
+
+model Lead {
+  id                    String        @id @default(uuid())
+  clientId              String
+  name                  String
+  email                 String?
+  whatsapp              String?
+  source                String        @default("landing_page")
+  status                String        @default("NEW")
+  score                 Int           @default(0)
+  budget                String?
+  timeline              String?
+  need                  String?
+  location              String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  lastActivityAt        DateTime      @default(now())
+  
+  client                Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  conversations         Conversation[]
+  botActions            BotAction[]
+  meetings              Meeting[]
+  
+  @@map("leads")
+  @@index([clientId])
+  @@index([status])
+  @@index([source])
+}
+
+model Conversation {
+  id                    String        @id @default(uuid())
+  leadId                String
+  channel               String
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  
+  lead                  Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  messages              Message[]
+  
+  @@map("conversations")
+  @@index([leadId])
+}
+
+model Message {
+  id                    String        @id @default(uuid())
+  conversationId        String
+  content               String
+  senderType            String
+  channel               String
+  createdAt             DateTime      @default(now())
+  
+  conversation          Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  
+  @@map("messages")
+  @@index([conversationId])
+}
+
+model BotAction {
+  id                    String        @id @default(uuid())
+  leadId                String
+  actionType            String
+  description           String
+  createdAt             DateTime      @default(now())
+  
+  lead                  Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  
+  @@map("bot_actions")
+  @@index([leadId])
+}
+
+model Meeting {
+  id                    String        @id @default(uuid())
+  leadId                String
+  scheduledAt           DateTime
+  status                String        @default("booked")
+  calendarEventId       String?
+  notes                 String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  
+  lead                  Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  
+  @@map("meetings")
+  @@index([leadId])
+  @@index([status])
+}
+
+model Setting {
+  id                    String        @id @default(uuid())
+  clientId              String
+  key                   String
+  value                 String
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  
+  client                Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  
+  @@map("settings")
+  @@unique([clientId, key])
+  @@index([clientId])
+}
+
+model WebhookLog {
+  id                    String        @id @default(uuid())
+  source                String
+  payload               String
+  processedAt           DateTime?
+  error                 String?
+  createdAt             DateTime      @default(now())
+  
+  @@map("webhook_logs")
+  @@index([source])
+  @@index([createdAt])
+}
+
+model Integration {
+  id                    String        @id @default(uuid())
+  clientId              String
+  provider              String
+  status                String        @default("pending")
+  credentialsJson       String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  
+  client                Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  
+  @@map("integrations")
+  @@unique([clientId, provider])
+  @@index([clientId])
+}
+
+model DeploymentJob {
+  id                    String        @id @default(uuid())
+  clientId              String
+  status                String        @default("provisioning")
+  currentStep           String?
+  currentStepStatus     String?
+  completedSteps        String        @default("[]")
+  errorMessage          String?
+  dashboardUrl          String?
+  landingPageUrl        String?
+  estimatedTime         Int           @default(90)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  completedAt           DateTime?
+  
+  client                Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  
+  @@map("deployment_jobs")
+  @@index([clientId])
+  @@index([status])
+}
