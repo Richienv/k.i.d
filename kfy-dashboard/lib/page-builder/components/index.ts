@@ -13,6 +13,7 @@ import { SectionDivider } from "./section-divider"
 import { WhatsappButton } from "./whatsapp-button"
 import { SocialProof } from "./social-proof"
 import { TwentyFirstFallback } from "./twenty-first-fallback"
+import { PrimitiveHeading, PrimitiveParagraph, PrimitiveButton, PrimitiveImage, PrimitiveSpacer, PrimitiveDivider } from "./primitives"
 
 export const componentRenderers: Record<string, React.ComponentType<any>> = {
   "navbar-minimal": NavbarMinimal,
@@ -29,4 +30,11 @@ export const componentRenderers: Record<string, React.ComponentType<any>> = {
   "section-divider": SectionDivider,
   "whatsapp-button": WhatsappButton,
   "social-proof": SocialProof,
+  // Primitives
+  "primitive-heading": PrimitiveHeading,
+  "primitive-paragraph": PrimitiveParagraph,
+  "primitive-button": PrimitiveButton,
+  "primitive-image": PrimitiveImage,
+  "primitive-spacer": PrimitiveSpacer,
+  "primitive-divider": PrimitiveDivider,
 }

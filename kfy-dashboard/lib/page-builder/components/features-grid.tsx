@@ -19,6 +19,7 @@ export function FeaturesGrid({
   feature3Title,
   feature3Desc,
   columns,
+  children,
 }: any) {
   const features = [
     { title: feature1Title, desc: feature1Desc },
@@ -55,6 +56,7 @@ export function FeaturesGrid({
             )
           })}
         </div>
+        {children}
       </div>
     </section>
   )

@@ -69,9 +69,9 @@ export function DeployModal({ open, onClose }: DeployModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="relative w-full max-w-md bg-[#111111] border border-[#2a2a2a] rounded-xl shadow-2xl">
+      <div className="relative w-full max-w-md bg-[#111111] rounded-xl shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#2a2a2a]">
+        <div className="flex items-center justify-between px-5 py-4">
           <div className="flex items-center gap-2">
             <Rocket size={18} className="text-[#6366f1]" />
             <h2 className="text-[15px] font-semibold text-[#e6e6e6]">Publish Page</h2>
@@ -85,7 +85,7 @@ export function DeployModal({ open, onClose }: DeployModalProps) {
         <div className="p-5 space-y-5">
           {status === 'success' ? (
             <div className="space-y-4">
-              <div className="flex items-center gap-3 p-4 bg-[#22c55e]/10 border border-[#22c55e]/20 rounded-lg">
+              <div className="flex items-center gap-3 p-4 bg-[#22c55e]/10 rounded-lg">
                 <Check size={20} className="text-[#4ade80] shrink-0" />
                 <div>
                   <p className="text-[13px] font-medium text-[#4ade80]">Published successfully!</p>
@@ -100,11 +100,11 @@ export function DeployModal({ open, onClose }: DeployModalProps) {
                     type="text"
                     value={publishedUrl}
                     readOnly
-                    className="flex-1 px-3 py-2 bg-[#0d0d0d] border border-[#2a2a2a] rounded text-[13px] text-[#e6e6e6] font-mono"
+                    className="flex-1 px-3 py-2 bg-[#0d0d0d] border-0 rounded text-[13px] text-[#e6e6e6] font-mono"
                   />
                   <button
                     onClick={handleCopyUrl}
-                    className="p-2 bg-[#1a1a1a] border border-[#2a2a2a] rounded hover:bg-[#252525] hover:border-[#3a3a3a] transition-all duration-200"
+                    className="p-2 bg-[#1a1a1a] border-0 rounded hover:bg-[#252525] transition-all duration-200"
                   >
                     {copied ? <Check size={16} className="text-[#4ade80]" /> : <Copy size={16} className="text-[#6e6e6e]" />}
                   </button>
@@ -112,7 +112,7 @@ export function DeployModal({ open, onClose }: DeployModalProps) {
                     href={publishedUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 bg-[#1a1a1a] border border-[#2a2a2a] rounded hover:bg-[#252525] hover:border-[#3a3a3a] transition-all duration-200"
+                    className="p-2 bg-[#1a1a1a] border-0 rounded hover:bg-[#252525] transition-all duration-200"
                   >
                     <ExternalLink size={16} className="text-[#6e6e6e]" />
                   </a>
@@ -121,7 +121,7 @@ export function DeployModal({ open, onClose }: DeployModalProps) {
 
               <button
                 onClick={onClose}
-                className="w-full px-4 py-2.5 rounded-lg text-[13px] font-medium bg-[#1a1a1a] text-[#a0a0a0] hover:bg-[#252525] hover:text-[#e6e6e6] border border-[#2a2a2a] hover:border-[#3a3a3a] transition-all duration-200"
+                className="w-full px-4 py-2.5 rounded-lg text-[13px] font-medium bg-[#1a1a1a] text-[#a0a0a0] hover:bg-[#252525] hover:text-[#e6e6e6] transition-all duration-200"
               >
                 Done
               </button>
@@ -134,7 +134,7 @@ export function DeployModal({ open, onClose }: DeployModalProps) {
                   type="text"
                   value={pageData.name}
                   readOnly
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#2a2a2a] rounded text-[13px] text-[#6e6e6e]"
+                  className="w-full px-3 py-2 bg-[#1a1a1a] border-0 rounded text-[13px] text-[#6e6e6e]"
                 />
               </div>
 
@@ -145,7 +145,7 @@ export function DeployModal({ open, onClose }: DeployModalProps) {
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
                   placeholder="my-landing-page"
-                  className="w-full px-3 py-2 bg-[#0d0d0d] border border-[#2a2a2a] rounded text-[13px] text-[#e6e6e6] placeholder:text-[#6e6e6e] focus:outline-none focus:border-[#6366f1] focus:shadow-[0_0_0_2px_rgba(99,102,241,0.2)] transition-all duration-200"
+                  className="w-full px-3 py-2 bg-[#0d0d0d] border-0 rounded text-[13px] text-[#e6e6e6] placeholder:text-[#6e6e6e] focus:outline-none focus:bg-[#161616] transition-all duration-200"
                 />
                 {slugPreview && (
                   <p className="mt-1.5 text-xs text-[#6e6e6e]">
@@ -154,7 +154,7 @@ export function DeployModal({ open, onClose }: DeployModalProps) {
                 )}
               </div>
 
-              <div className="text-xs text-[#6e6e6e] p-3 bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg">
+              <div className="text-xs text-[#6e6e6e] p-3 bg-[#1a1a1a] rounded-lg">
                 <p className="font-medium text-[#a0a0a0] mb-1">What happens:</p>
                 <ul className="space-y-1">
                   <li>• Your page design is saved and published</li>
@@ -164,7 +164,7 @@ export function DeployModal({ open, onClose }: DeployModalProps) {
               </div>
 
               {error && (
-                <p className="text-xs text-[#ef4444] bg-[#ef4444]/10 border border-[#ef4444]/20 rounded-lg px-3 py-2">
+                <p className="text-xs text-[#ef4444] bg-[#ef4444]/10 rounded-lg px-3 py-2">
                   {error}
                 </p>
               )}

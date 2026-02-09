@@ -1,6 +1,6 @@
 "use client"
 
-export function FooterSimple({ brandName, tagline, links, copyright, variant }: any) {
+export function FooterSimple({ brandName, tagline, links, copyright, variant, children }: any) {
   const linkArray = typeof links === "string" ? links.split(",").map((l: string) => l.trim()) : []
   const isDark = variant === "dark"
 
@@ -37,6 +37,7 @@ export function FooterSimple({ brandName, tagline, links, copyright, variant }: 
             {copyright}
           </div>
         )}
+        {children}
       </div>
     </footer>
   )

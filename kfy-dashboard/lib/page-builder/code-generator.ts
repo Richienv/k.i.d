@@ -458,7 +458,7 @@ const generators: Record<string, (props: Record<string, any>) => string> = {
 
 // --- Main code generation ---
 
-function generateNodeJsx(node: NodeData): string {
+export function generateNodeJsx(node: NodeData): string {
   const def = componentRegistry[node.componentId]
   if (!def) return `      {/* Unknown component: ${node.componentId} */}`
 
@@ -471,16 +471,22 @@ function generateNodeJsx(node: NodeData): string {
 
 export function generateNextJsPage(pageData: PageData): string {
   const sections = pageData.root.children.map((child) => generateNodeJsx(child)).join("\n\n")
+  
+  // Safely access meta with defaults
+  const meta = pageData.meta || { title: pageData.name || 'Untitled Page', description: '' }
+  const title = meta.title || pageData.name || 'Untitled Page'
+  const description = meta.description || ''
+  const ogImage = meta.ogImage
 
   return `import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: ${q(pageData.meta.title)},
-  description: ${q(pageData.meta.description)},${
-    pageData.meta.ogImage
+  title: ${q(title)},
+  description: ${q(description)},${
+    ogImage
       ? `
   openGraph: {
-    images: [${q(pageData.meta.ogImage)}],
+    images: [${q(ogImage)}],
   },`
       : ""
   }
@@ -497,9 +503,15 @@ ${sections}
 }
 
 export function generateLayoutFile(pageData: PageData): string {
-  const fonts = pageData.settings.fonts || ["Inter"]
+  const settings = pageData.settings || { fonts: ["Inter"], colorPalette: {}, globalStyles: {} }
+  const fonts = settings.fonts || ["Inter"]
   const primaryFont = fonts[0] || "Inter"
   const fontImport = primaryFont === "Inter" ? "Inter" : primaryFont.replace(/\s/g, "_")
+  
+  // Safely access meta with defaults
+  const meta = pageData.meta || { title: pageData.name || 'Untitled Page', description: '' }
+  const title = meta.title || pageData.name || 'Untitled Page'
+  const description = meta.description || ''
 
   return `import type { Metadata } from "next"
 import { ${fontImport} } from "next/font/google"
@@ -508,8 +520,8 @@ import "./globals.css"
 const font = ${fontImport}({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: ${q(pageData.meta.title)},
-  description: ${q(pageData.meta.description)},
+  title: ${q(title)},
+  description: ${q(description)},
 }
 
 export default function RootLayout({
@@ -585,7 +597,7 @@ export function generatePackageJson(pageData: PageData): string {
 export function generatePostcssConfig(): string {
   return `module.exports = {
   plugins: {
-    tailwindcss: {},
+    "@tailwindcss/postcss": {},
     autoprefixer: {},
   },
 }

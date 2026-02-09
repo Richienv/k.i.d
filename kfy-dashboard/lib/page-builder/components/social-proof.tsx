@@ -1,6 +1,6 @@
 "use client"
 
-export function SocialProof({ headline, stat1Value, stat1Label, stat2Value, stat2Label, stat3Value, stat3Label, variant }: any) {
+export function SocialProof({ headline, stat1Value, stat1Label, stat2Value, stat2Label, stat3Value, stat3Label, variant, children }: any) {
   const stats = [
     { value: stat1Value, label: stat1Label },
     { value: stat2Value, label: stat2Label },
@@ -29,6 +29,7 @@ export function SocialProof({ headline, stat1Value, stat1Label, stat2Value, stat
             </div>
           ))}
         </div>
+        {children}
       </div>
     </section>
   )

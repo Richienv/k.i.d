@@ -1,3 +1,5 @@
+"use client"
+
 import { ArrowRight } from "lucide-react"
 import { useState, Suspense, lazy } from "react"
 
@@ -16,11 +18,11 @@ export function CTASection() {
         onMouseLeave={() => setIsHovered(false)}
       >
         <div className="relative overflow-hidden rounded-[48px] border border-border bg-card shadow-sm min-h-[600px] md:min-h-[600px] flex flex-col items-center justify-center duration-500">
-             <Suspense fallback={<div className="absolute inset-0 bg-muted/20" />}>
+          <Suspense fallback={<div className="absolute inset-0 bg-muted/20" />}>
             <div className="absolute inset-0 z-0 pointer-events-none opacity-40 dark:opacity-30 mix-blend-multiply dark:mix-blend-screen">
               <Dithering
-                colorBack="#00000000" // Transparent
-                colorFront="#EC4E02"  // Accent
+                colorBack="#00000000"
+                colorFront="#EC4E02"
                 shape="warp"
                 type="4x4"
                 speed={isHovered ? 0.6 : 0.2}

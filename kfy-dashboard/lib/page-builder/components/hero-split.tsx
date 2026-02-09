@@ -1,6 +1,6 @@
 "use client"
 
-export function HeroSplit({ headline, subheadline, ctaText, ctaLink, imageUrl, imagePosition }: any) {
+export function HeroSplit({ headline, subheadline, ctaText, ctaLink, imageUrl, imagePosition, children }: any) {
   const isRight = imagePosition !== "left"
 
   return (
@@ -32,6 +32,7 @@ export function HeroSplit({ headline, subheadline, ctaText, ctaLink, imageUrl, i
           )}
         </div>
       </div>
+      {children}
     </section>
   )
 }

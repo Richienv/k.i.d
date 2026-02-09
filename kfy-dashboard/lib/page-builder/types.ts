@@ -21,6 +21,9 @@ export interface PropSchema {
   options?: string[]
   placeholder?: string
   group?: string
+  min?: number
+  max?: number
+  step?: number
 }
 
 // --- Component Registry ---
@@ -40,6 +43,7 @@ export type ComponentCategory =
   | "input"
   | "modal"
   | "animation"
+  | "primitives"
   | "other"
 
 export interface ComponentDefinition {

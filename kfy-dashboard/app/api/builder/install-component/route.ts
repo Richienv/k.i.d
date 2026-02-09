@@ -1,7 +1,18 @@
 import { NextRequest, NextResponse } from "next/server"
-import { readFile, writeFile, mkdir, readdir } from "fs/promises"
+import { readFile, writeFile, mkdir, readdir, access } from "fs/promises"
 import { execSync } from "child_process"
 import path from "path"
+import { constants as fsConstants } from "fs"
+
+export interface DependencyIssue {
+  type: "missing-local-import" | "missing-npm-package" | "required-prop" | "missing-asset"
+  name: string
+  detail: string
+  /** For missing-local-import: the import path; for required-prop: the prop name */
+  path?: string
+  /** Whether this issue can be auto-fixed */
+  autoFixable?: boolean
+}
 
 export interface InstalledComponent {
   id: string
@@ -17,6 +28,12 @@ export interface InstalledComponent {
   /** The default-exported or named-exported symbol we detected */
   exportName: string | null
   installedAt: string
+  /** Detected dependency issues after installation */
+  issues?: DependencyIssue[]
+  /** Required props extracted from TypeScript interface */
+  requiredProps?: { name: string; type: string }[]
+  /** All new files that were created during install */
+  installedFiles?: string[]
 }
 
 const INSTALLED_FILE = path.join(process.cwd(), "data", "builder-installed-components.json")
@@ -159,15 +176,236 @@ async function detectExportName(filePath: string): Promise<string | null> {
   }
 }
 
-export async function GET() {
+/** Detect all exports (named + default) from a .tsx file */
+async function detectAllExports(filePath: string): Promise<{ named: string[]; defaultExport: string | null }> {
+  try {
+    const content = await readFile(filePath, "utf-8")
+    const named: string[] = []
+    // Named exports: export function X, export const X, export { X }
+    const fnMatches = content.matchAll(/export\s+function\s+([A-Z]\w+)/g)
+    for (const m of fnMatches) named.push(m[1])
+    const constMatches = content.matchAll(/export\s+const\s+([A-Z]\w+)/g)
+    for (const m of constMatches) named.push(m[1])
+    // Default
+    const defaultMatch = content.match(/export\s+default\s+(?:function\s+)?([A-Z]\w+)/)
+    return { named, defaultExport: defaultMatch?.[1] || null }
+  } catch {
+    return { named: [], defaultExport: null }
+  }
+}
+
+/** Build wrapper file content for an installed component */
+function buildWrapperContent(exportName: string, namedExports: string[], filePath: string): string {
+  const importPath = `@/${filePath.replace(".tsx", "")}`
+  const isNamed = namedExports.includes(exportName)
+  const importStatement = isNamed
+    ? `import { ${exportName} } from "${importPath}"`
+    : `import ${exportName} from "${importPath}"`
+  return `"use client"
+
+${importStatement}
+
+export function InstalledWrapper(props: any) {
+  const { __componentId, __nodeId, ...rest } = props
+  return <${exportName} {...rest} />
+}
+
+export { ${exportName} }
+`
+}
+
+/** Check if a file exists */
+async function fileExists(fp: string): Promise<boolean> {
+  try {
+    await access(fp, fsConstants.F_OK)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Extract all local imports from a component file */
+async function extractLocalImports(filePath: string): Promise<string[]> {
+  try {
+    const content = await readFile(filePath, "utf-8")
+    const imports: string[] = []
+    // Match @/ alias imports and relative imports
+    const importRegex = /import\s+(?:[^"']+\s+from\s+)?["'](@\/[^"']+|\.\.?\/[^"']+)["']/g
+    let match
+    while ((match = importRegex.exec(content)) !== null) {
+      imports.push(match[1])
+    }
+    // Dynamic imports
+    const dynRegex = /import\s*\(["'](@\/[^"']+|\.\.?\/[^"']+)["']\)/g
+    while ((match = dynRegex.exec(content)) !== null) {
+      imports.push(match[1])
+    }
+    return imports
+  } catch {
+    return []
+  }
+}
+
+/** Extract required props from TypeScript interface/type in a component file */
+async function extractRequiredProps(filePath: string): Promise<{ name: string; type: string; hasDefault: boolean }[]> {
+  try {
+    const content = await readFile(filePath, "utf-8")
+    const props: { name: string; type: string; hasDefault: boolean }[] = []
+
+    // Find the main Props type/interface
+    // Match: interface XxxProps { ... } or type XxxProps = { ... }
+    const propsBlockRegex = /(?:interface|type)\s+\w*Props\w*(?:<[^>]*>)?\s*(?:=\s*)?\{([^}]+(?:\{[^}]*\}[^}]*)*)\}/g
+    let blockMatch
+    while ((blockMatch = propsBlockRegex.exec(content)) !== null) {
+      const block = blockMatch[1]
+      // Parse each prop line:  propName?: type  or  propName: type
+      const propRegex = /^\s*(?:\/\/[^\n]*\n\s*|(?:\/\*\*[^*]*\*\/\s*))*([a-zA-Z_$][\w$]*)\s*(\??)\s*:\s*([^;\n]+)/gm
+      let propMatch
+      while ((propMatch = propRegex.exec(block)) !== null) {
+        const propName = propMatch[1]
+        const isOptional = propMatch[2] === "?"
+        const propType = propMatch[3].trim()
+        // Skip callback/function props and internal props
+        if (propType.includes("=>") || propName.startsWith("on") || propName.startsWith("__")) continue
+        if (!isOptional) {
+          props.push({ name: propName, type: propType, hasDefault: false })
+        }
+      }
+    }
+
+    // Check which required props have defaults in the destructured function params
+    // Match: function Component({ propName = defaultValue, ... }: Props)
+    const destructureRegex = /(?:function\s+\w+|const\s+\w+\s*(?::\s*\w+)?\s*=\s*(?:(?:React\.FC|FC)\s*<[^>]*>\s*)?\(?)\s*\(\s*\{([^}]+)\}/g
+    let destructMatch
+    while ((destructMatch = destructureRegex.exec(content)) !== null) {
+      const params = destructMatch[1]
+      for (const prop of props) {
+        // Check if this prop has a default value: propName = value
+        const hasDefaultRegex = new RegExp(`\\b${prop.name}\\s*=\\s*`, "m")
+        if (hasDefaultRegex.test(params)) {
+          prop.hasDefault = true
+        }
+      }
+    }
+
+    return props
+  } catch {
+    return []
+  }
+}
+
+/** Deep analysis of a component file — check local imports, required props, assets */
+async function analyzeComponentFile(filePath: string): Promise<{
+  issues: DependencyIssue[]
+  requiredProps: { name: string; type: string }[]
+  localImports: string[]
+}> {
+  const projectRoot = process.cwd()
+  const issues: DependencyIssue[] = []
+  const localImports = await extractLocalImports(filePath)
+
+  // 1. Check local imports resolve to real files
+  for (const imp of localImports) {
+    let resolvedPath: string
+    if (imp.startsWith("@/")) {
+      resolvedPath = path.join(projectRoot, imp.replace("@/", ""))
+    } else {
+      resolvedPath = path.resolve(path.dirname(filePath), imp)
+    }
+    // Try .tsx, .ts, .jsx, .js, /index.tsx, /index.ts
+    const candidates = [
+      resolvedPath + ".tsx",
+      resolvedPath + ".ts",
+      resolvedPath + ".jsx",
+      resolvedPath + ".js",
+      resolvedPath,
+      path.join(resolvedPath, "index.tsx"),
+      path.join(resolvedPath, "index.ts"),
+    ]
+    const exists = await Promise.all(candidates.map(c => fileExists(c)))
+    if (!exists.some(Boolean)) {
+      const shortName = imp.split("/").pop() || imp
+      issues.push({
+        type: "missing-local-import",
+        name: shortName,
+        detail: `Import "${imp}" not found. This sub-component may need to be installed separately.`,
+        path: imp,
+        autoFixable: imp.includes("components/ui/"),
+      })
+    }
+  }
+
+  // 2. Extract required props (no default value)
+  const allProps = await extractRequiredProps(filePath)
+  const requiredNoDefault = allProps.filter(p => !p.hasDefault)
+  for (const prop of requiredNoDefault) {
+    issues.push({
+      type: "required-prop",
+      name: prop.name,
+      detail: `Required prop "${prop.name}" (type: ${prop.type}) has no default value. The component will need this data to render.`,
+      path: prop.name,
+    })
+  }
+
+  // 3. Check for image/asset references that point to local files
+  try {
+    const content = await readFile(filePath, "utf-8")
+    // Match src="/images/...", src="/assets/...", src="/public/..."
+    const assetRegex = /(?:src|href)\s*=\s*["']\/(images|assets|public)\/([^"']+)["']/g
+    let assetMatch
+    while ((assetMatch = assetRegex.exec(content)) !== null) {
+      const assetFolder = assetMatch[1]
+      const assetRest = assetMatch[2]
+      const assetRelPath = assetFolder === "public" ? assetRest : path.join(assetFolder, assetRest)
+      const fullPath = path.join(projectRoot, "public", assetRelPath)
+      if (!(await fileExists(fullPath))) {
+        const referencedUrl = `/${assetFolder}/${assetRest}`
+        const publicPath = `/public/${assetRelPath.replace(/\\/g, "/")}`
+        issues.push({
+          type: "missing-asset",
+          name: referencedUrl,
+          detail: `Referenced asset "${referencedUrl}" not found (expected at "${publicPath}"). You may need to add this image/file.`,
+          path: publicPath,
+        })
+      }
+    }
+  } catch {}
+
+  return {
+    issues,
+    requiredProps: requiredNoDefault.map(p => ({ name: p.name, type: p.type })),
+    localImports,
+  }
+}
+
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url)
+  const validate = searchParams.get("validate")
+  const componentId = searchParams.get("id")
+
   const installed = await getInstalledComponents()
+
+  // If validate=true and id is provided, re-run deep analysis for that component
+  if (validate === "true" && componentId) {
+    const comp = installed.find(c => c.id === componentId)
+    if (comp && comp.filePath) {
+      const absolutePath = path.join(process.cwd(), comp.filePath)
+      const analysis = await analyzeComponentFile(absolutePath)
+      // Update stored issues
+      comp.issues = analysis.issues.length > 0 ? analysis.issues : undefined
+      comp.requiredProps = analysis.requiredProps.length > 0 ? analysis.requiredProps : undefined
+      await saveInstalledComponents(installed)
+      return NextResponse.json({ installed, validated: comp })
+    }
+  }
+
   return NextResponse.json({ installed })
 }
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { installCommand, category, name, description } = body
+    const { installCommand, category, name, description, replace } = body
 
     if (!installCommand || !category) {
       return NextResponse.json({ error: "installCommand and category are required" }, { status: 400 })
@@ -184,9 +422,15 @@ export async function POST(request: NextRequest) {
     const componentSlug = urlMatch[2]
     const componentId = `21-custom-${author}-${componentSlug}`
 
-    const installed = await getInstalledComponents()
-    if (installed.some((c) => c.id === componentId)) {
-      return NextResponse.json({ error: "Component already installed", componentId }, { status: 409 })
+    let installed = await getInstalledComponents()
+    const existingIndex = installed.findIndex((c) => c.id === componentId)
+    if (existingIndex !== -1) {
+      if (replace) {
+        // Remove the old entry so we can reinstall
+        installed = installed.filter((c) => c.id !== componentId)
+      } else {
+        return NextResponse.json({ error: "Component already installed", componentId }, { status: 409 })
+      }
     }
 
     // 1. Snapshot files before install
@@ -250,24 +494,31 @@ export async function POST(request: NextRequest) {
     if (filePath && exportName) {
       const wrapperDir = path.join(projectRoot, "lib", "page-builder", "components", "installed")
       await mkdir(wrapperDir, { recursive: true })
-
-      const wrapperContent = `"use client"
-
-import { ${exportName} } from "@/${filePath.replace(".tsx", "")}"
-
-export function InstalledWrapper(props: any) {
-  // Strip builder-internal props before passing to the real component
-  const { __componentId, __nodeId, ...rest } = props
-  return <${exportName} {...rest} />
-}
-
-export { ${exportName} }
-`
+      const detected = await detectAllExports(path.join(projectRoot, filePath))
+      const wrapperContent = buildWrapperContent(exportName, detected.named, filePath)
       const wrapperPath = path.join(wrapperDir, `${componentSlug}.tsx`)
       await writeFile(wrapperPath, wrapperContent, "utf-8")
     }
 
-    // 6. Save metadata
+    // 6. Deep dependency analysis — detect missing sub-components, required props, assets
+    let issues: DependencyIssue[] = []
+    let requiredProps: { name: string; type: string }[] = []
+    if (filePath) {
+      const absolutePath = path.join(projectRoot, filePath)
+      const analysis = await analyzeComponentFile(absolutePath)
+      issues = analysis.issues
+      requiredProps = analysis.requiredProps
+      // Add any npm dependency errors as issues too
+      for (const err of depsErrors) {
+        issues.push({
+          type: "missing-npm-package",
+          name: err.split(":")[0]?.replace("Failed to install ", "").trim() || "unknown",
+          detail: err,
+        })
+      }
+    }
+
+    // 7. Save metadata
     const displayName = name || componentSlug.split("-").map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
 
     const newComponent: InstalledComponent = {
@@ -282,6 +533,9 @@ export { ${exportName} }
       filePath,
       exportName,
       installedAt: new Date().toISOString(),
+      issues: issues.length > 0 ? issues : undefined,
+      requiredProps: requiredProps.length > 0 ? requiredProps : undefined,
+      installedFiles: newFiles.length > 0 ? newFiles.map(f => `components/ui/${f}`) : undefined,
     }
 
     installed.push(newComponent)
@@ -294,6 +548,8 @@ export { ${exportName} }
       installOutput: installOutput.slice(0, 500),
       depsInstalled,
       depsErrors,
+      issues,
+      requiredProps,
     })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })

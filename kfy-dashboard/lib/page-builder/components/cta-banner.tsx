@@ -6,7 +6,7 @@ const variantStyles: Record<string, string> = {
   light: "bg-gray-50 text-gray-900",
 }
 
-export function CtaBanner({ headline, subheadline, ctaText, ctaLink, variant }: any) {
+export function CtaBanner({ headline, subheadline, ctaText, ctaLink, variant, children }: any) {
   const style = variantStyles[variant] || variantStyles.gradient
 
   return (
@@ -30,6 +30,7 @@ export function CtaBanner({ headline, subheadline, ctaText, ctaLink, variant }: 
             {ctaText}
           </a>
         )}
+        {children}
       </div>
     </section>
   )

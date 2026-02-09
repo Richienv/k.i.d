@@ -15,6 +15,7 @@ export function PricingSimple({
   plan3Price,
   plan3Features,
   highlightedPlan,
+  children,
 }: any) {
   const plans = [
     { name: plan1Name, price: plan1Price, features: plan1Features },
@@ -82,6 +83,7 @@ export function PricingSimple({
             )
           })}
         </div>
+        {children}
       </div>
     </section>
   )

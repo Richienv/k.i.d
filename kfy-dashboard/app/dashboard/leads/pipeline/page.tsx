@@ -30,7 +30,7 @@ async function getLeadsByStatus() {
     { id: 'WON', label: 'Won', color: 'bg-green-500' },
   ]
 
-  const leadsByStatus: Record<string, typeof leads> = {}
+  const leadsByStatus: Record<string, any[]> = {}
   columns.forEach((col) => {
     leadsByStatus[col.id] = leads
       .filter((l) => l.status === col.id)
