@@ -13,6 +13,7 @@ export function TestimonialsGrid({
   testimonial3Quote,
   testimonial3Name,
   testimonial3Role,
+  children,
 }: any) {
   const testimonials = [
     { quote: testimonial1Quote, name: testimonial1Name, role: testimonial1Role },
@@ -47,6 +48,7 @@ export function TestimonialsGrid({
             </div>
           ))}
         </div>
+        {children}
       </div>
     </section>
   )

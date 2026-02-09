@@ -7,7 +7,7 @@ const gradientMap: Record<string, string> = {
   dark: "from-gray-900 via-gray-800 to-gray-900",
 }
 
-export function HeroGradient({ headline, subheadline, ctaText, ctaLink, gradient, textAlign }: any) {
+export function HeroGradient({ headline, subheadline, ctaText, ctaLink, gradient, textAlign, children }: any) {
   const grad = gradientMap[gradient] || gradientMap["blue-purple"]
   const align = textAlign === "left" ? "text-left items-start" : textAlign === "right" ? "text-right items-end" : "text-center items-center"
 
@@ -30,6 +30,7 @@ export function HeroGradient({ headline, subheadline, ctaText, ctaLink, gradient
             {ctaText}
           </a>
         )}
+        {children}
       </div>
     </section>
   )

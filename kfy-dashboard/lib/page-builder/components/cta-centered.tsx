@@ -1,6 +1,6 @@
 "use client"
 
-export function CtaCentered({ headline, description, ctaText, ctaLink, secondaryText, secondaryLink }: any) {
+export function CtaCentered({ headline, description, ctaText, ctaLink, secondaryText, secondaryLink, children }: any) {
   return (
     <section className="bg-white px-6 py-24">
       <div className="mx-auto max-w-2xl text-center">
@@ -28,6 +28,7 @@ export function CtaCentered({ headline, description, ctaText, ctaLink, secondary
             </a>
           )}
         </div>
+        {children}
       </div>
     </section>
   )

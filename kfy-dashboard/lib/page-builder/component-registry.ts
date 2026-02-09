@@ -31,6 +31,12 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
       "section-divider",
       "whatsapp-button",
       "social-proof",
+      "primitive-heading",
+      "primitive-paragraph",
+      "primitive-button",
+      "primitive-image",
+      "primitive-spacer",
+      "primitive-divider",
     ],
   },
 
@@ -57,8 +63,16 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
       variant: "light",
     },
     defaultStyles: {},
-    isContainer: false,
+    isContainer: true,
     allowedParents: ["page-layout"],
+    allowedChildren: [
+      "primitive-heading",
+      "primitive-paragraph",
+      "primitive-button",
+      "primitive-image",
+      "primitive-spacer",
+      "primitive-divider",
+    ],
   },
 
   // --- Heroes ---
@@ -86,8 +100,16 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
       textAlign: "center",
     },
     defaultStyles: { paddingTop: "80px", paddingBottom: "80px" },
-    isContainer: false,
+    isContainer: true,
     allowedParents: ["page-layout"],
+    allowedChildren: [
+      "primitive-heading",
+      "primitive-paragraph",
+      "primitive-button",
+      "primitive-image",
+      "primitive-spacer",
+      "primitive-divider",
+    ],
   },
 
   "hero-split": {
@@ -114,8 +136,16 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
       imagePosition: "right",
     },
     defaultStyles: { paddingTop: "60px", paddingBottom: "60px" },
-    isContainer: false,
+    isContainer: true,
     allowedParents: ["page-layout"],
+    allowedChildren: [
+      "primitive-heading",
+      "primitive-paragraph",
+      "primitive-button",
+      "primitive-image",
+      "primitive-spacer",
+      "primitive-divider",
+    ],
   },
 
   // --- Features ---
@@ -149,8 +179,16 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
       columns: "3",
     },
     defaultStyles: { paddingTop: "60px", paddingBottom: "60px" },
-    isContainer: false,
+    isContainer: true,
     allowedParents: ["page-layout"],
+    allowedChildren: [
+      "primitive-heading",
+      "primitive-paragraph",
+      "primitive-button",
+      "primitive-image",
+      "primitive-spacer",
+      "primitive-divider",
+    ],
   },
 
   "features-alternate": {
@@ -179,8 +217,16 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
       step3Desc: "Deploy instantly and watch your leads convert on autopilot.",
     },
     defaultStyles: { paddingTop: "60px", paddingBottom: "60px" },
-    isContainer: false,
+    isContainer: true,
     allowedParents: ["page-layout"],
+    allowedChildren: [
+      "primitive-heading",
+      "primitive-paragraph",
+      "primitive-button",
+      "primitive-image",
+      "primitive-spacer",
+      "primitive-divider",
+    ],
   },
 
   // --- Pricing ---
@@ -220,8 +266,16 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
       highlightedPlan: "2",
     },
     defaultStyles: { paddingTop: "60px", paddingBottom: "60px" },
-    isContainer: false,
+    isContainer: true,
     allowedParents: ["page-layout"],
+    allowedChildren: [
+      "primitive-heading",
+      "primitive-paragraph",
+      "primitive-button",
+      "primitive-image",
+      "primitive-spacer",
+      "primitive-divider",
+    ],
   },
 
   // --- CTA ---
@@ -247,8 +301,16 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
       variant: "gradient",
     },
     defaultStyles: { paddingTop: "60px", paddingBottom: "60px" },
-    isContainer: false,
+    isContainer: true,
     allowedParents: ["page-layout"],
+    allowedChildren: [
+      "primitive-heading",
+      "primitive-paragraph",
+      "primitive-button",
+      "primitive-image",
+      "primitive-spacer",
+      "primitive-divider",
+    ],
   },
 
   "cta-centered": {
@@ -275,8 +337,16 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
       secondaryLink: "#features",
     },
     defaultStyles: { paddingTop: "80px", paddingBottom: "80px" },
-    isContainer: false,
+    isContainer: true,
     allowedParents: ["page-layout"],
+    allowedChildren: [
+      "primitive-heading",
+      "primitive-paragraph",
+      "primitive-button",
+      "primitive-image",
+      "primitive-spacer",
+      "primitive-divider",
+    ],
   },
 
   // --- Testimonials ---
@@ -312,8 +382,16 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
       testimonial3Role: "Fashion Brand Owner",
     },
     defaultStyles: { paddingTop: "60px", paddingBottom: "60px" },
-    isContainer: false,
+    isContainer: true,
     allowedParents: ["page-layout"],
+    allowedChildren: [
+      "primitive-heading",
+      "primitive-paragraph",
+      "primitive-button",
+      "primitive-image",
+      "primitive-spacer",
+      "primitive-divider",
+    ],
   },
 
   // --- Lead Capture Form ---
@@ -341,8 +419,16 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
       variant: "card",
     },
     defaultStyles: { paddingTop: "60px", paddingBottom: "60px" },
-    isContainer: false,
+    isContainer: true,
     allowedParents: ["page-layout"],
+    allowedChildren: [
+      "primitive-heading",
+      "primitive-paragraph",
+      "primitive-button",
+      "primitive-image",
+      "primitive-spacer",
+      "primitive-divider",
+    ],
   },
 
   // --- Footer ---
@@ -368,8 +454,16 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
       variant: "dark",
     },
     defaultStyles: {},
-    isContainer: false,
+    isContainer: true,
     allowedParents: ["page-layout"],
+    allowedChildren: [
+      "primitive-heading",
+      "primitive-paragraph",
+      "primitive-button",
+      "primitive-image",
+      "primitive-spacer",
+      "primitive-divider",
+    ],
   },
 
   // --- Utility ---
@@ -417,6 +511,139 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
     allowedParents: ["page-layout"],
   },
 
+  // --- Primitives (standalone elements) ---
+  "primitive-heading": {
+    id: "primitive-heading",
+    name: "Heading",
+    description: "Standalone heading text element",
+    category: "primitives",
+    icon: "Type",
+    source: "builtin",
+    propsSchema: [
+      { name: "text", type: "string", label: "Text", default: "Your Heading", required: true },
+      { name: "level", type: "select", label: "Level", default: "2", options: ["1", "2", "3", "4", "5", "6"] },
+      { name: "align", type: "select", label: "Alignment", default: "left", options: ["left", "center", "right"] },
+    ],
+    defaultProps: {
+      text: "Your Heading",
+      level: "2",
+      align: "left",
+    },
+    defaultStyles: {},
+    isContainer: false,
+    allowedParents: ["page-layout", "navbar-minimal", "hero-gradient", "hero-split", "features-grid", "features-alternate", "pricing-simple", "cta-banner", "cta-centered", "testimonials-grid", "lead-capture-form", "footer-simple", "social-proof"],
+  },
+
+  "primitive-paragraph": {
+    id: "primitive-paragraph",
+    name: "Paragraph",
+    description: "Standalone paragraph text element",
+    category: "primitives",
+    icon: "AlignLeft",
+    source: "builtin",
+    propsSchema: [
+      { name: "text", type: "string", label: "Text", default: "Write your paragraph text here. You can edit this in the properties panel.", required: true },
+      { name: "align", type: "select", label: "Alignment", default: "left", options: ["left", "center", "right"] },
+      { name: "size", type: "select", label: "Size", default: "base", options: ["sm", "base", "lg"] },
+    ],
+    defaultProps: {
+      text: "Write your paragraph text here. You can edit this in the properties panel.",
+      align: "left",
+      size: "base",
+    },
+    defaultStyles: {},
+    isContainer: false,
+    allowedParents: ["page-layout", "navbar-minimal", "hero-gradient", "hero-split", "features-grid", "features-alternate", "pricing-simple", "cta-banner", "cta-centered", "testimonials-grid", "lead-capture-form", "footer-simple", "social-proof"],
+  },
+
+  "primitive-button": {
+    id: "primitive-button",
+    name: "Button",
+    description: "Standalone button element",
+    category: "primitives",
+    icon: "MousePointer2",
+    source: "builtin",
+    propsSchema: [
+      { name: "text", type: "string", label: "Text", default: "Click Me", required: true },
+      { name: "link", type: "url", label: "Link", default: "#" },
+      { name: "variant", type: "select", label: "Style", default: "primary", options: ["primary", "secondary", "outline", "ghost", "dark"] },
+      { name: "size", type: "select", label: "Size", default: "md", options: ["sm", "md", "lg"] },
+      { name: "fullWidth", type: "boolean", label: "Full Width", default: false },
+    ],
+    defaultProps: {
+      text: "Click Me",
+      link: "#",
+      variant: "primary",
+      size: "md",
+      fullWidth: false,
+    },
+    defaultStyles: {},
+    isContainer: false,
+    allowedParents: ["page-layout", "navbar-minimal", "hero-gradient", "hero-split", "features-grid", "features-alternate", "pricing-simple", "cta-banner", "cta-centered", "testimonials-grid", "lead-capture-form", "footer-simple", "social-proof"],
+  },
+
+  "primitive-image": {
+    id: "primitive-image",
+    name: "Image",
+    description: "Standalone image element",
+    category: "primitives",
+    icon: "Image",
+    source: "builtin",
+    propsSchema: [
+      { name: "src", type: "image", label: "Image URL", default: "" },
+      { name: "alt", type: "string", label: "Alt Text", default: "" },
+      { name: "rounded", type: "select", label: "Rounded", default: "lg", options: ["none", "md", "lg", "full"] },
+      { name: "aspectRatio", type: "select", label: "Aspect Ratio", default: "auto", options: ["auto", "16/9", "4/3", "1/1"] },
+    ],
+    defaultProps: {
+      src: "",
+      alt: "",
+      rounded: "lg",
+      aspectRatio: "auto",
+    },
+    defaultStyles: {},
+    isContainer: false,
+    allowedParents: ["page-layout", "navbar-minimal", "hero-gradient", "hero-split", "features-grid", "features-alternate", "pricing-simple", "cta-banner", "cta-centered", "testimonials-grid", "lead-capture-form", "footer-simple", "social-proof"],
+  },
+
+  "primitive-spacer": {
+    id: "primitive-spacer",
+    name: "Spacer",
+    description: "Vertical spacing element",
+    category: "primitives",
+    icon: "SeparatorHorizontal",
+    source: "builtin",
+    propsSchema: [
+      { name: "height", type: "number", label: "Height (px)", default: 40, min: 8, max: 200 },
+    ],
+    defaultProps: {
+      height: 40,
+    },
+    defaultStyles: {},
+    isContainer: false,
+    allowedParents: ["page-layout", "navbar-minimal", "hero-gradient", "hero-split", "features-grid", "features-alternate", "pricing-simple", "cta-banner", "cta-centered", "testimonials-grid", "lead-capture-form", "footer-simple", "social-proof"],
+  },
+
+  "primitive-divider": {
+    id: "primitive-divider",
+    name: "Divider",
+    description: "Horizontal divider line",
+    category: "primitives",
+    icon: "Minus",
+    source: "builtin",
+    propsSchema: [
+      { name: "variant", type: "select", label: "Style", default: "solid", options: ["solid", "dashed", "dotted"] },
+      { name: "color", type: "color", label: "Color", default: "#e5e7eb" },
+    ],
+    defaultProps: {
+      variant: "solid",
+      color: "#e5e7eb",
+    },
+    defaultStyles: {},
+    isContainer: false,
+    allowedParents: ["page-layout", "navbar-minimal", "hero-gradient", "hero-split", "features-grid", "features-alternate", "pricing-simple", "cta-banner", "cta-centered", "testimonials-grid", "lead-capture-form", "footer-simple", "social-proof"],
+  },
+
   // --- KFY: Social Proof ---
   "social-proof": {
     id: "social-proof",
@@ -446,12 +673,21 @@ export const componentRegistry: Record<string, ComponentDefinition> = {
       variant: "light",
     },
     defaultStyles: {},
-    isContainer: false,
+    isContainer: true,
     allowedParents: ["page-layout"],
+    allowedChildren: [
+      "primitive-heading",
+      "primitive-paragraph",
+      "primitive-button",
+      "primitive-image",
+      "primitive-spacer",
+      "primitive-divider",
+    ],
   },
 }
 
 export const componentCategories: { id: string; label: string; icon: string }[] = [
+  { id: "primitives", label: "Basic Elements", icon: "Shapes" },
   { id: "hero", label: "Hero Sections", icon: "Sparkles" },
   { id: "features", label: "Features", icon: "Grid3x3" },
   { id: "pricing", label: "Pricing", icon: "CreditCard" },

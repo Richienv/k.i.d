@@ -8,6 +8,7 @@ export function FeaturesAlternate({
   step2Desc,
   step3Title,
   step3Desc,
+  children,
 }: any) {
   const steps = [
     { num: "01", title: step1Title, desc: step1Desc },
@@ -41,6 +42,7 @@ export function FeaturesAlternate({
             </div>
           ))}
         </div>
+        {children}
       </div>
     </section>
   )

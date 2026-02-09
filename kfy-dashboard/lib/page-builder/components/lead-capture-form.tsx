@@ -2,7 +2,7 @@
 
 import { useState, FormEvent } from "react"
 
-export function LeadCaptureForm({ headline, subheadline, fields, submitText, successMessage, variant }: any) {
+export function LeadCaptureForm({ headline, subheadline, fields, submitText, successMessage, variant, children }: any) {
   const fieldList = typeof fields === "string" ? fields.split(",").map((f: string) => f.trim()) : []
   const isCard = variant === "card"
   const isInline = variant === "inline"
@@ -160,6 +160,7 @@ export function LeadCaptureForm({ headline, subheadline, fields, submitText, suc
           </div>
         )}
       </div>
+      {children}
     </section>
   )
 }

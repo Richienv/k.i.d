@@ -76,16 +76,20 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    if (!resolvedClientId) {
+      return NextResponse.json({ error: 'clientId is required' }, { status: 400 })
+    }
+
     const lead = await prisma.lead.create({
       data: {
         name: name || email.split('@')[0],
         email,
         whatsapp: whatsapp || phone,
-        status: 'new',
+        status: 'NEW',
         source: source || 'landing_page',
-        qualificationScore: 0,
+        score: 0,
         lastActivityAt: new Date(),
-        ...(resolvedClientId ? { clientId: resolvedClientId } : {}),
+        clientId: resolvedClientId,
       },
     })
 

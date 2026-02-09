@@ -37,5 +37,48 @@
     "filePath": "components/ui/responsive-hero-banner.tsx",
     "exportName": "ResponsiveHeroBanner",
     "installedAt": "2026-02-08T06:41:26.881Z"
+  },
+  {
+    "id": "21-custom-ruixen.ui-card-stack",
+    "name": "Card Stack",
+    "description": "Component by ruixen.ui",
+    "category": "features",
+    "author": "ruixen.ui",
+    "slug": "card-stack",
+    "installCommand": "npx shadcn@latest add https://21st.dev/r/ruixen.ui/card-stack",
+    "sourceUrl": "https://21st.dev/r/ruixen.ui/card-stack",
+    "filePath": "components/ui/card-stack.tsx",
+    "exportName": "CardStack",
+    "installedAt": "2026-02-08T17:00:39.168Z",
+    "issues": [
+      {
+        "type": "required-prop",
+        "name": "items",
+        "detail": "Required prop \"items\" (type: T[]) has no default value. The component will need this data to render.",
+        "path": "items"
+      }
+    ],
+    "requiredProps": [
+      {
+        "name": "items",
+        "type": "T[]"
+      }
+    ]
+  },
+  {
+    "id": "21-custom-designali-in-shader-animation",
+    "name": "Shader Animation",
+    "description": "Component by designali-in",
+    "category": "hero",
+    "author": "designali-in",
+    "slug": "shader-animation",
+    "installCommand": "npx shadcn@latest add https://21st.dev/r/designali-in/shader-animation",
+    "sourceUrl": "https://21st.dev/r/designali-in/shader-animation",
+    "filePath": "components/ui/shader-animation.tsx",
+    "exportName": "ShaderAnimation",
+    "installedAt": "2026-02-09T04:42:08.806Z",
+    "installedFiles": [
+      "components/ui/shader-animation.tsx"
+    ]
   }
 ]
